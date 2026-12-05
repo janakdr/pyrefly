@@ -39,8 +39,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.0/clipboard.min.js"></script>
 <script src="/js/code-block-buttons.js"></script>
 <script src="/js/gtag-fragment-tracking.js"></script><link rel="stylesheet" href="/assets/css/styles.618e63de.css">
-<script src="/assets/js/runtime~main.6b81d997.js" defer="defer"></script>
-<script src="/assets/js/main.9c26e381.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.ed034c6f.js" defer="defer"></script>
+<script src="/assets/js/main.0472f667.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <script>!function(){function t(t){document.documentElement.setAttribute("data-theme",t)}var e=function(){try{return new URLSearchParams(window.location.search).get("docusaurus-theme")}catch(t){}}()||function(){try{return window.localStorage.getItem("theme")}catch(t){}}();t(null!==e?e:"dark")}(),function(){try{const n=new URLSearchParams(window.location.search).entries();for(var[t,e]of n)if(t.startsWith("docusaurus-data-")){var a=t.replace("docusaurus-data-","data-");document.documentElement.setAttribute(a,e)}}catch(t){}}()</script>
@@ -104,7 +104,9 @@ Pyrefly uses project mode when <code>pyrefly check</code> has no file or directo
 finds the config from the current directory, or uses the default config if it finds none.<!-- -->
 <ul>
 <li>When a directory is an argument, such as in <code>pyrefly check packages/a</code>, Pyrefly finds
-the config from that directory and checks only the project files under it. When there
+the config from that directory and checks only the project files under it, so a
+directory outside <code>project-includes</code> matches no files. To check the files of such a
+directory, pass a glob such as <code>&#x27;tests/**&#x27;</code>. When there
 are multiple directory arguments with different configs, Pyrefly checks each file once,
 with the config of the directory argument whose config root is its nearest ancestor.</li>
 </ul>
@@ -172,21 +174,14 @@ import should be resolved from. See <a href="#search-path"><code>search-path</co
 <ul>
 <li>Type: list of <a href="#filesystem-globbing">filesystem glob patterns</a></li>
 <li>Default: <code>[&quot;**/*.py*&quot;]</code></li>
-<li>Flag equivalent: <code>FILES...</code> argument</li>
+<li>Flag equivalent: none. A file argument to <code>pyrefly check</code> ignores <code>project-includes</code>,
+but a directory argument checks only the files under it that <code>project-includes</code> match.
+See <a href="#type-checking-modes">Type Checking Modes</a>.</li>
 <li>Equivalent configs: <code>include</code> in Pyright, <code>files</code>/<code>modules</code>/<code>packages</code> in
 mypy</li>
 <li>Notes:<!-- -->
 <ul>
-<li>When overridden by passing in <code>FILES...</code>, we do not consult the
-relevant config file for what to use for <code>project-excludes</code>.
-If <code>project-excludes</code> should not use the default value, override it with the flag as
-well. This is because
-if multiple configs are loaded that conflict with <code>project-includes</code>, determining
-how to resolve checkable files gets complicated, and might become confusing to
-anyone attempting a type check if they&#x27;re unaware of all the configs that will be
-used in the type check. Also, we get into a chicken-and-egg problem, where we
-don&#x27;t know which files to exclude until we load all the configs we&#x27;ll need,
-which requires loading all files, and imposes a large performance burden.</li>
+<li>Before 1.5.0, a directory argument to <code>pyrefly check</code> ignored <code>project-includes</code>.</li>
 <li>When a <code>project-includes</code> pattern does not match any files, we will return
 an error.</li>
 <li>If you get an error about no matches for a directory when passing a glob as a CLI
@@ -1357,19 +1352,14 @@ severities in <a href="#errors"><code>[errors]</code></a>.</p><ul>
 <li>Default: <code>false</code></li>
 <li>Flag equivalent: <code>--pytorch-efficiency-lints</code> (also deprecated; use <code>--warn=pytorch-efficiency-lints</code>)</li>
 </ul><p>The following lints are enabled by this flag:</p><table><thead><tr><th>Lint</th><th>What it detects</th></tr></thead><tbody><tr><td><a href="/en/docs/error-kinds/#pytorch-efficiency-lint-cuda-call"><code>pytorch-efficiency-lint-cuda-call</code></a></td><td><code>Tensor.cuda()</code> — hard-coded device</td></tr><tr><td><a href="/en/docs/error-kinds/#pytorch-efficiency-lint-item-call"><code>pytorch-efficiency-lint-item-call</code></a></td><td><code>Tensor.item()</code> — GPU→CPU sync stall</td></tr><tr><td><a href="/en/docs/error-kinds/#pytorch-efficiency-lint-print-tensor"><code>pytorch-efficiency-lint-print-tensor</code></a></td><td><code>print(tensor)</code> — GPU→CPU sync via <code>__repr__</code></td></tr><tr><td><a href="/en/docs/error-kinds/#pytorch-efficiency-lint-redundant-to-call"><code>pytorch-efficiency-lint-redundant-to-call</code></a></td><td><code>torch.zeros(...).to(device)</code> — redundant copy</td></tr></tbody></table></div>
-<h3 class="anchor anchorWithStickyNavbar_LWe7" id="spec-compliant-overloads"><code>spec-compliant-overloads</code><a href="#spec-compliant-overloads" class="hash-link" aria-label="Direct link to spec-compliant-overloads" title="Direct link to spec-compliant-overloads">​</a></h3>
-<div class="theme-admonition theme-admonition-warning admonition_xJq3 alert alert--warning"><div class="admonitionHeading_Gvgb"><span class="admonitionIcon_Rf37"><svg viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"></path></svg></span>warning</div><div class="admonitionContent_BuS1"><p>This flag is temporary. It will be removed once the upstream Python typing specification discussion on
-<a href="https://discuss.python.org/t/spec-change-ambiguous-arguments-in-overload-call-evaluation/106891" target="_blank" rel="noopener noreferrer">ambiguous arguments in overload call evaluation</a>
-is resolved and one of the two overload evaluation modes is removed.</p></div></div>
-<p>Controls whether Pyrefly uses spec-compliant overload evaluation semantics.
+<div class="block_fV8m"><span class="badge_WEH6">Will be deprecated in 1.6.0</span><h3 class="anchor anchorWithStickyNavbar_LWe7" id="spec-compliant-overloads"><code>spec-compliant-overloads</code><a href="#spec-compliant-overloads" class="hash-link" aria-label="Direct link to spec-compliant-overloads" title="Direct link to spec-compliant-overloads">​</a></h3><div class="theme-admonition theme-admonition-warning admonition_xJq3 alert alert--warning"><div class="admonitionHeading_Gvgb"><span class="admonitionIcon_Rf37"><svg viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"></path></svg></span>warning</div><div class="admonitionContent_BuS1"><p>This option has been a no-op since Pyrefly 1.6.0 and will be removed in a future release.</p></div></div><p>Controls whether Pyrefly uses spec-compliant overload evaluation semantics.
 When <code>false</code> (the default), Pyrefly attempts to resolve ambiguous calls
 precisely. When <code>true</code>, overload evaluation follows the typing spec exactly,
-falling back to <code>Any</code> more frequently.</p>
-<ul>
+falling back to <code>Any</code> more frequently.</p><ul>
 <li>Type: <code>bool</code></li>
 <li>Default: <code>false</code></li>
-<li>Flag equivalent: none</li>
-</ul>
+<li>Flag equivalent: <code>--spec-compliant-overloads</code> (also deprecated)</li>
+</ul></div>
 <div class="block_fV8m"><span class="badge_WEH6">Added in 1.2.0</span><h3 class="anchor anchorWithStickyNavbar_LWe7" id="legacy-overload-expansion"><code>legacy-overload-expansion</code><a href="#legacy-overload-expansion" class="hash-link" aria-label="Direct link to legacy-overload-expansion" title="Direct link to legacy-overload-expansion">​</a></h3><p>Expands union arguments to narrow an overloaded call that already matched a
 single overload. A union member that matches an overload returning <code>Never</code> is
 dropped from the result, so the call returns a narrower type. This behavior is
