@@ -39,8 +39,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.0/clipboard.min.js"></script>
 <script src="/js/code-block-buttons.js"></script>
 <script src="/js/gtag-fragment-tracking.js"></script><link rel="stylesheet" href="/assets/css/styles.618e63de.css">
-<script src="/assets/js/runtime~main.10072bc1.js" defer="defer"></script>
-<script src="/assets/js/main.24d2e4a7.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.34f94b1f.js" defer="defer"></script>
+<script src="/assets/js/main.16df0dab.js" defer="defer"></script>
 </head>
 <body class="navigation-with-keyboard">
 <script>!function(){function t(t){document.documentElement.setAttribute("data-theme",t)}var e=function(){try{return new URLSearchParams(window.location.search).get("docusaurus-theme")}catch(t){}}()||function(){try{return window.localStorage.getItem("theme")}catch(t){}}();t(null!==e?e:"dark")}(),function(){try{const n=new URLSearchParams(window.location.search).entries();for(var[t,e]of n)if(t.startsWith("docusaurus-data-")){var a=t.replace("docusaurus-data-","data-");document.documentElement.setAttribute(a,e)}}catch(t){}}()</script>
@@ -878,7 +878,9 @@ configs that set their own preset keep it.</div>
 <li>Overrides no error codes or behavior settings — each error kind uses its own default severity (see <a href="/en/docs/error-kinds/">error kinds</a>).</li>
 </ul>
 <h4 class="anchor anchorWithStickyNavbar_LWe7" id="preset-strict">Preset: <code>strict</code><a href="#preset-strict" class="hash-link" aria-label="Direct link to preset-strict" title="Direct link to preset-strict">​</a></h4>
-<p>Enables additional error codes on top of the default for stricter checking.</p>
+<p>Enables additional error codes on top of the default for stricter checking.
+The <a href="/en/docs/error-kinds/#overlapping-overload"><code>overlapping-overload</code></a> diagnostic is
+promoted from warning to error.</p>
 <ul>
 <li>Sets <a href="#strict-callable-subtyping"><code>strict-callable-subtyping</code></a> <code>= true</code></li>
 <li>Enables or raises to errors: <a href="/en/docs/error-kinds/#bad-descriptor-inheritance"><code>bad-descriptor-inheritance</code></a>, <a href="/en/docs/error-kinds/#bad-override-descriptor"><code>bad-override-descriptor</code></a>, <a href="/en/docs/error-kinds/#direct-abstract-base-instantiation"><code>direct-abstract-base-instantiation</code></a>, <a href="/en/docs/error-kinds/#implicit-any"><code>implicit-any</code></a> (covers every implicit-<code>Any</code> sub-kind), <a href="/en/docs/error-kinds/#instance-var-assign"><code>instance-var-assign</code></a>, <span class="inline_SFiU unavailable_M62h" title="Not available in 1.5.2"><span class="badge_WEH6">Coming in 1.6.0</span><a href="/en/docs/error-kinds/#invalid-variance-data-field"><code>invalid-variance-data-field</code></a></span>, <a href="/en/docs/error-kinds/#method-assign"><code>method-assign</code></a>, <a href="/en/docs/error-kinds/#missing-override-decorator"><code>missing-override-decorator</code></a>, <a href="/en/docs/error-kinds/#open-unpacking"><code>open-unpacking</code></a>, <a href="/en/docs/error-kinds/#possibly-uninitialized-attribute"><code>possibly-uninitialized-attribute</code></a>, <a href="/en/docs/error-kinds/#potential-bad-keyword-argument"><code>potential-bad-keyword-argument</code></a>, <a href="/en/docs/error-kinds/#property-type-mismatch"><code>property-type-mismatch</code></a>, <a href="/en/docs/error-kinds/#unused-ignore"><code>unused-ignore</code></a></li>

@@ -3137,6 +3137,8 @@ The default Pyrefly configuration. Equivalent to having no preset at all.
 #### Preset: `strict`
 
 Enables additional error codes on top of the default for stricter checking.
+The [`overlapping-overload`](./error-kinds.mdx#overlapping-overload) diagnostic is
+promoted from warning to error.
 
 - Sets [`strict-callable-subtyping`](#strict-callable-subtyping) `= true`
 - Enables or raises to errors: [`bad-descriptor-inheritance`](./error-kinds.mdx#bad-descriptor-inheritance), [`bad-override-descriptor`](./error-kinds.mdx#bad-override-descriptor), [`direct-abstract-base-instantiation`](./error-kinds.mdx#direct-abstract-base-instantiation), [`implicit-any`](./error-kinds.mdx#implicit-any) (covers every implicit-`Any` sub-kind), [`instance-var-assign`](./error-kinds.mdx#instance-var-assign), <Since version="1.6.0">[`invalid-variance-data-field`](./error-kinds.mdx#invalid-variance-data-field)</Since>, [`method-assign`](./error-kinds.mdx#method-assign), [`missing-override-decorator`](./error-kinds.mdx#missing-override-decorator), [`open-unpacking`](./error-kinds.mdx#open-unpacking), [`possibly-uninitialized-attribute`](./error-kinds.mdx#possibly-uninitialized-attribute), [`potential-bad-keyword-argument`](./error-kinds.mdx#potential-bad-keyword-argument), [`property-type-mismatch`](./error-kinds.mdx#property-type-mismatch), [`unused-ignore`](./error-kinds.mdx#unused-ignore)
@@ -7740,9 +7742,9 @@ Child(1) < Parent(2)  # TypeError
 
 ## overlapping-overload
 
-Default severity: `ignore`
+Default severity: `warn`
 
-This provisional, opt-in diagnostic reports a later overload covered by an earlier
+This diagnostic reports a later overload covered by an earlier
 input signature, regardless of returns, or a partial input overlap whose earlier
 return is not assignable to the later return. Put narrower inputs first and keep
 returns compatible where inputs overlap.
@@ -7757,8 +7759,34 @@ def f(x: object) -> int: ...
 def f(x: object) -> int | str: ...
 ```
 
-Enable it with `pyrefly check --error overlapping-overload` or configure
-`overlapping-overload = "error"` in the `[errors]` section of `pyrefly.toml`.
+The `strict` preset reports this diagnostic as an error. Override its severity with
+`pyrefly check --ignore overlapping-overload` or the `[errors]` section of `pyrefly.toml`.
+
+</Since>
+
+<Since version="1.6.0">
+
+## overlapping-overload-empty-variadic
+
+Default severity: `ignore`
+
+Reports an incompatible-return overlap established with empty variadic tails and
+matching fixed parameter contracts, without a comparable nonempty-tail witness.
+This is lower-confidence evidence, not proof that all nonempty calls are impossible.
+It stays ignored in the default and strict presets.
+
+```python
+from typing import overload
+
+@overload
+def f(*values: int) -> int: ...
+@overload
+def f(*values: str) -> str: ...
+def f(*values: int | str) -> int | str: ...
+```
+
+Enable it with `--error overlapping-overload-empty-variadic`. Suppressing
+`overlapping-overload` also suppresses this sub-kind.
 
 </Since>
 
@@ -10361,8 +10389,8 @@ kind does not make every diagnostic identical to mypy's.
 | `maybe-unrecognized-str-typeform` | `invalid-annotation` or `not-a-type`                                        | Manual           | Related       |                                                                                                                                                            |
 | `syntax`                          | `parse-error`                                                               | Automatic        | Direct-ish    | Pyrefly also has `invalid-syntax` for checker-level syntax restrictions.                                                                                   |
 | `misc`                            | `variance-mismatch` (protocol advice only)                                  | Automatic        | Partial       | Migration defaults this advice to error and preserves explicit code overrides; there is no general `misc` umbrella.                                        |
-| `overload-cannot-match`           | `inconsistent-overload`                                                     | Manual           | Related       | No exact one-to-one rule.                                                                                                                                  |
-| `overload-overlap`                | `inconsistent-overload`                                                     | Manual           | Related       | No exact one-to-one rule.                                                                                                                                  |
+| `overload-cannot-match`           | `overlapping-overload`                                                       | Automatic        | Combined      | Shadowing shares a Pyrefly kind with unsafe overlap.                                                                                                       |
+| `overload-overlap`                | `overlapping-overload`                                                       | Automatic        | Combined      | The parent override also controls `overlapping-overload-empty-variadic`.                                                                                    |
 | `prop-decorator`                  | `invalid-decorator`                                                         | Manual           | Related       |                                                                                                                                                            |
 | <Since version="1.2.0">`untyped-decorator`</Since> | `untyped-function-decorator`                                                | Manual           | Direct-ish    | Class decorators use `untyped-class-decorator`.                                                                                                            |
 | `narrowed-type-not-subtype`       | No direct equivalent                                                        | Not mapped       | None          | A more specific annotation or argument error may be emitted instead.                                                                                       |
@@ -10370,6 +10398,11 @@ kind does not make every diagnostic identical to mypy's.
 | `deprecated`                      | `deprecated`                                                                | Automatic        | Direct        |                                                                                                                                                            |
 
 ## Configuration example
+
+Both codes share a family; enable wins within a section. Only the first matching
+per-module error-code section applies; an overload setting there replaces the
+global family setting. By default, `legacy` warns for the parent and ignores the
+child.
 
 Mypy:
 
@@ -11401,7 +11434,7 @@ several kinds.
 | `reportIncompatibleMethodOverride`    | `bad-override`                                                                                                                                                                                     | Automatic        | Broad        | Pyrefly reports some cases under `bad-override-param-name`.                                                         |
 | `reportIncompatibleVariableOverride`  | `bad-override`                                                                                                                                                                                     | Automatic        | Broad        | Pyrefly reports some cases under `bad-override-mutable-attribute`.                                                  |
 | <Since version="1.6.0">`reportInconsistentConstructor`</Since> | `inconsistent-constructor`                                                                                                                                                                         | Automatic        | Subset       | Pyrefly only flags constructors that have no common argument list.                                                  |
-| `reportOverlappingOverload`           | `overlapping-overload`                                                                                                                                                                             | Manual           | No exact 1:1 |                                                                                                                     |
+| `reportOverlappingOverload`           | `overlapping-overload`                                                                                                                                                                             | Automatic        | Family       | Controls the overlap family. Explicit levels override off/basic Ignore or standard/strict Error defaults.           |
 | `reportPossiblyUnboundVariable`       | `unbound-name`                                                                                                                                                                                     | Automatic        | Direct-ish   |                                                                                                                     |
 | <Since version="1.2.0">`reportMissingSuperCall`</Since> | `missing-super-call`                                                                                                                                                                               | Automatic        | Direct       | Both check constructors; the set of hooks and dataclass handling differ.                                            |
 | `reportUninitializedInstanceVariable` | `implicitly-defined-attribute`, `uninitialized-instance-variable`                                                                                                                                                                     | Automatic        | Related      | The exact initialization analysis differs.                                                                          |
