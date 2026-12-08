@@ -547,7 +547,9 @@ impl Errors {
                 .iter()
                 .filter(|(load, _, _, _, _, config)| {
                     load.error_style != ErrorStyle::Never
-                        && group.config.is_none_or(|group_config| config == group_config)
+                        && group
+                            .config
+                            .is_none_or(|group_config| config == group_config)
                 })
                 .map(|(load, _, _, _, _, _)| {
                     normalize_baseline_path(load.module_info.path().as_path(), group.relative_to)
